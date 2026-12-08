@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { NarrativeDriver, type Frame } from './narrativeMath'
 import NodeOverlay from './NodeOverlay'
 import ScreensOverlay from './ScreensOverlay'
@@ -6,6 +6,8 @@ import ActRail from './ActRail'
 import TextColumn from './TextColumn'
 import StaticFallback from './StaticFallback'
 import CanvasErrorBoundary from './CanvasErrorBoundary'
+import NodeDialog from '../nodes/NodeDialog'
+import type { NodeKey } from '../nodes/nodeTypes'
 import './narrative.css'
 
 const LazyNarrativeCanvas = lazy(() => import('./NarrativeCanvas'))
@@ -47,13 +49,15 @@ export default function ScrollNarrative() {
   const [enable3D, setEnable3D] = useState<boolean>(computeEnable3D)
   const [isCompact, setIsCompact] = useState<boolean>(computeIsCompact)
   const [activeAct, setActiveAct] = useState(0)
+  const [openNode, setOpenNode] = useState<NodeKey | null>(null)
+  const closeNode = useCallback(() => setOpenNode(null), [])
+  const nodesActiveRef = useRef(false)
 
   const containerRef = useRef<HTMLElement>(null)
   const rightColRef = useRef<HTMLDivElement>(null)
   const textTrackRef = useRef<HTMLDivElement>(null)
   const nodeOverlayRef = useRef<HTMLDivElement>(null)
   const screensOverlayRef = useRef<HTMLDivElement>(null)
-  const counterRefs = useRef<Record<string, HTMLSpanElement | null>>({})
 
   const driverRef = useRef(new NarrativeDriver())
   const frameRef = useRef<Frame>(INITIAL_FRAME)
@@ -97,16 +101,20 @@ export default function ScrollNarrative() {
         textTrackRef.current.style.transform = `translateY(-${frame.p * 4 * trackHeight}px)`
       }
       if (nodeOverlayRef.current) {
-        nodeOverlayRef.current.style.opacity = String(frame.nodesOpacity)
-        nodeOverlayRef.current.style.transform = `scale(${0.86 + 0.14 * frame.nodesEntry}) rotate(${-8 * (1 - frame.nodesEntry)}deg)`
+        const el = nodeOverlayRef.current
+        el.style.opacity = String(frame.nodesOpacity)
+        el.style.transform = `scale(${0.86 + 0.14 * frame.nodesEntry}) rotate(${-8 * (1 - frame.nodesEntry)}deg)`
+        // Los nodos solo se pueden tocar (y enfocar con teclado) mientras se ven.
+        const active = frame.nodesOpacity > 0.5
+        if (active !== nodesActiveRef.current) {
+          nodesActiveRef.current = active
+          el.classList.toggle('is-active', active)
+          el.inert = !active
+        }
       }
       if (screensOverlayRef.current) {
         screensOverlayRef.current.style.opacity = String(frame.screensOpacity)
         screensOverlayRef.current.style.transform = `scale(${0.9 + 0.1 * frame.screensEntry}) translateY(${14 * (1 - frame.screensEntry)}px)`
-      }
-      for (const key of Object.keys(counterRefs.current)) {
-        const el = counterRefs.current[key]
-        if (el) el.textContent = String(frame.counters[key] ?? 0)
       }
       setActiveAct((prev) => (prev === frame.activeAct ? prev : frame.activeAct))
     }
@@ -136,10 +144,14 @@ export default function ScrollNarrative() {
     }
   }, [enable3D])
 
-  if (!enable3D) return <StaticFallback />
+  if (!enable3D) return (
+    <section id="inicio">
+      <StaticFallback />
+    </section>
+  )
 
   return (
-    <section className={`narrative${isCompact ? ' is-compact' : ''}`} ref={containerRef}>
+    <section id="inicio" className={`narrative${isCompact ? ' is-compact' : ''}`} ref={containerRef}>
       <div className="narrative-sticky">
         <div className="narrative-left">
           <CanvasErrorBoundary>
@@ -147,16 +159,13 @@ export default function ScrollNarrative() {
               <LazyNarrativeCanvas frameRef={frameRef} invalidateRef={invalidateRef} isCompact={isCompact} />
             </Suspense>
           </CanvasErrorBoundary>
-          <NodeOverlay ref={nodeOverlayRef} />
+          <NodeOverlay ref={nodeOverlayRef} onOpen={setOpenNode} />
           <ScreensOverlay ref={screensOverlayRef} />
           <ActRail activeAct={activeAct} />
         </div>
-        <TextColumn
-          rightRef={rightColRef}
-          trackRef={textTrackRef}
-          registerCounter={(key, el) => (counterRefs.current[key] = el)}
-        />
+        <TextColumn rightRef={rightColRef} trackRef={textTrackRef} />
       </div>
+      <NodeDialog openKey={openNode} onClose={closeNode} />
     </section>
   )
 }

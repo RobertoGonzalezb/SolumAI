@@ -1,31 +1,21 @@
+import { useCallback, useState } from 'react'
 import SolumMark from '../brand/SolumMark'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { COUNTERS } from './narrativeMath'
-
-const COUNTER_MAX: Record<string, number> = Object.fromEntries(COUNTERS.map((c) => [c.key, c.max]))
-
-function CounterLabel({ text }: { text: string }) {
-  const lines = text.split('\n')
-  return (
-    <>
-      {lines.map((line, i) => (
-        <span key={i}>
-          {line}
-          {i < lines.length - 1 && <br />}
-        </span>
-      ))}
-    </>
-  )
-}
+import ActContent from './ActContent'
+import NodeDialog from '../nodes/NodeDialog'
+import NodeIcon from '../nodes/NodeIcon'
+import { NODE_LAYOUT, type NodeKey } from '../nodes/nodeTypes'
 
 /**
  * Sin WebGL: el escudo es una imagen estática y los cinco actos son secciones
- * normales apiladas, mismo orden y mismo texto, contadores en su valor final
- * (spec §8). Se usa con prefers-reduced-motion o cuando WebGL no está
- * disponible.
+ * normales apiladas, mismo orden y mismo texto (spec §8). Se usa con
+ * prefers-reduced-motion o cuando WebGL no está disponible. Los cuatro nodos
+ * del acto 03 aparecen como botones debajo de su texto.
  */
 export default function StaticFallback() {
   const { t } = useLanguage()
+  const [openNode, setOpenNode] = useState<NodeKey | null>(null)
+  const closeNode = useCallback(() => setOpenNode(null), [])
 
   return (
     <div className="narrative-fallback">
@@ -35,40 +25,27 @@ export default function StaticFallback() {
 
       {t.acts.map((act, i) => (
         <section className="narrative-fallback-block" key={i}>
-          <p className="eyebrow">{act.eyebrow}</p>
-          <h2>{act.headline}</h2>
-
-          {act.body && <p className="narrative-body">{act.body}</p>}
-
-          {act.bullets && (
-            <ul className="narrative-bullets">
-              {act.bullets.map((b, j) => (
-                <li key={j}>{b}</li>
+          <ActContent act={act} isHero={i === 0} />
+          {i === 2 && (
+            <div className="node-row">
+              {NODE_LAYOUT.map((n) => (
+                <button
+                  key={n.key}
+                  type="button"
+                  className="node-chip"
+                  onClick={() => setOpenNode(n.key)}
+                  aria-haspopup="dialog"
+                >
+                  <NodeIcon name={n.key} />
+                  {t.nodes[n.key].name}
+                </button>
               ))}
-            </ul>
-          )}
-
-          {act.counters && (
-            <div className="narrative-counters">
-              {act.counters.map((c) => (
-                <div className="counter" key={c.key}>
-                  <span className="counter-value">{COUNTER_MAX[c.key] ?? 0}</span>
-                  <span className="counter-label">
-                    <CounterLabel text={c.label} />
-                  </span>
-                </div>
-              ))}
-              {act.cta && (
-                <a className="narrative-cta" href="#contacto">
-                  {act.cta}
-                </a>
-              )}
             </div>
           )}
-
-          {act.fineprint && <p className="narrative-fineprint">{act.fineprint}</p>}
         </section>
       ))}
+
+      <NodeDialog openKey={openNode} onClose={closeNode} />
     </div>
   )
 }

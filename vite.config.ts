@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -11,5 +12,12 @@ export default defineConfig({
     // transpilar todo, dependencias incluidas, a algo que Safari sí puede
     // parsear.
     target: ['es2020', 'safari14'],
+    // Dos páginas: la principal (contratistas) y /ai/ (sistemas de IA).
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, 'index.html'),
+        ai: resolve(import.meta.dirname, 'ai/index.html'),
+      },
+    },
   },
 })

@@ -53,9 +53,6 @@
   opacity: 0;
 }
 
-.node-shapes {
-  filter: drop-shadow(0 3px 8px rgba(14, 13, 10, 0.45));
-}
 
 .screen-rect {
   position: absolute;
@@ -150,11 +147,19 @@
   max-width: 42rem;
 }
 
-.narrative-block h2 {
+.narrative-title {
+  font-family: var(--font-display);
   font-size: clamp(1.7rem, 2.8vw, 2.5rem);
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.16;
+  line-height: 1.14;
+  color: var(--text);
+}
+
+.narrative-title--hero {
+  font-size: clamp(2.1rem, 3.5vw, 3.15rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
 }
 
 .narrative-body {
@@ -189,56 +194,31 @@
   background: var(--accent);
 }
 
-.narrative-counters {
-  display: flex;
-  gap: 2.4rem;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  margin-top: 0.3rem;
-}
-
-.counter {
+.narrative-steps {
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.9rem;
+  max-width: 34rem;
 }
 
-.counter-value {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 2.6rem;
-  line-height: 1;
+.narrative-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  align-items: baseline;
+  font-size: 1.02rem;
+  color: var(--text);
+}
+
+.narrative-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
   color: var(--accent);
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.counter-label {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
-  line-height: 1.4;
-}
-
-.narrative-cta {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.01em;
-  background: var(--accent);
-  color: var(--color-graphite-900);
-  padding: 0.85rem 1.5rem;
-  text-decoration: none;
-}
-
-.narrative-fineprint {
-  font-family: var(--font-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
 }
 
 /* --- Compacto: mismo WebGL, layout apilado en vez de 46/54 --- */
@@ -249,52 +229,73 @@
 
 .narrative.is-compact .narrative-left {
   width: 100%;
-  height: 42vh;
-  height: 42dvh;
+  height: 36vh;
+  height: 36dvh;
 }
 
 .narrative.is-compact .narrative-right {
   width: 100%;
-  height: 58vh;
-  height: 58dvh;
+  height: 64vh;
+  height: 64dvh;
 }
 
 .narrative.is-compact .narrative-block {
   /* % no resuelve aquí: el padre (.narrative-track) no tiene alto definido.
-     58vh/58dvh calca el alto real de .narrative-right en compacto -- pero el
+     64vh/64dvh calca el alto real de .narrative-right en compacto -- pero el
      tick() de ScrollNarrative igual mide el alto real vía clientHeight, así
      que el texto queda correcto aunque este valor no calce al pixel. */
-  height: 58vh;
-  height: 58dvh;
-  gap: 0.9rem;
+  height: 64vh;
+  height: 64dvh;
+  gap: 0.8rem;
   padding: 0 1.25rem;
 }
 
-.narrative.is-compact .narrative-block h2 {
+.narrative.is-compact .narrative-title {
   font-size: clamp(1.3rem, 5.5vw, 1.7rem);
 }
 
+.narrative.is-compact .narrative-title--hero {
+  font-size: clamp(1.55rem, 7vw, 2rem);
+}
+
 .narrative.is-compact .narrative-body,
-.narrative.is-compact .narrative-bullets li {
+.narrative.is-compact .narrative-bullets li,
+.narrative.is-compact .narrative-steps li {
   font-size: 0.92rem;
 }
 
-.narrative.is-compact .narrative-counters {
-  gap: 1.5rem;
+.narrative.is-compact .narrative-bullets,
+.narrative.is-compact .narrative-steps {
+  gap: 0.45rem;
 }
 
-.narrative.is-compact .counter-value {
-  font-size: 2rem;
+@media (max-height: 720px) {
+  .narrative.is-compact .narrative-body,
+  .narrative.is-compact .narrative-bullets li,
+  .narrative.is-compact .narrative-steps li {
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+
+  .narrative.is-compact .eyebrow {
+    font-size: 0.68rem;
+  }
 }
 
+/* Nodos tocables: en móvil, el rombo crece para que cada botón mida ≥44 px. */
+.narrative.is-compact .node-overlay {
+  width: min(50vw, 190px);
+  height: min(50vw, 190px);
+}
+
+.narrative.is-compact .node-hint {
+  top: 100%;
+  font-size: 0.72rem;
+}
+
+/* En móvil el raíl tapa el escudo: el progreso ya se lee en el texto. */
 .narrative.is-compact .act-rail {
-  bottom: 0.9rem;
-  left: 1.25rem;
-  gap: 0.4rem;
-}
-
-.narrative.is-compact .act-rail li {
-  font-size: 0.62rem;
+  display: none;
 }
 
 /* --- Fallback estático (reduced-motion) --- */
@@ -319,10 +320,12 @@
   gap: 1.2rem;
 }
 
-.narrative-fallback-block h2 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  letter-spacing: -0.03em;
+.narrative-fallback-block .narrative-title {
   font-size: clamp(1.5rem, 4vw, 2.1rem);
   line-height: 1.18;
+}
+
+.narrative-fallback-block .narrative-title--hero {
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  line-height: 1.08;
 }

@@ -37,20 +37,6 @@ export const LAYER_SCATTER = [
   { dx: 160, dy: 120, rotDeg: -22, zEpsilon: 0.036 },
 ].map((l) => ({ ...l, x: l.dx * PX_TO_WORLD, y: l.dy * PX_TO_WORLD }))
 
-export interface CounterSpec {
-  key: string
-  label: string
-  max: number
-  from: number
-  to: number
-}
-
-export const COUNTERS: CounterSpec[] = [
-  { key: 'tools', label: 'Herramientas que no se hablan', max: 6, from: 0.06, to: 0.2 },
-  { key: 'hours', label: 'Horas/semana en tareas repetidas', max: 11, from: 0.1, to: 0.22 },
-  { key: 'days', label: 'Días hasta el primer proceso vivo', max: 14, from: 0.86, to: 0.97 },
-]
-
 export interface Frame {
   p: number
   sealed: boolean
@@ -65,20 +51,18 @@ export interface Frame {
   screensEntry: number
   glowOpacity: number
   keyLightAngle: number // radianes
-  counters: Record<string, number>
   activeAct: number
 }
 
 const DEG = Math.PI / 180
 
 /**
- * Los contadores no pueden retroceder (spec: nunca bajan). El ensamblaje del
- * escudo sí es reversible ahora, a pedido explícito -- se arma bajando y se
- * desarma subiendo, en cualquier dirección, siguiendo a p en tiempo real.
+ * El ensamblaje del escudo es reversible, a pedido explícito -- se arma
+ * bajando y se desarma subiendo, siguiendo a p en tiempo real. (Los
+ * contadores con cifras de ejemplo se eliminaron: el sitio solo muestra
+ * datos reales.)
  */
 export class NarrativeDriver {
-  private counterPeaks: Record<string, number> = Object.fromEntries(COUNTERS.map((c) => [c.key, 0]))
-
   update(p: number): Frame {
     const assembly = seg(p, 0, 0.3)
     const sealed = assembly >= 1
@@ -112,13 +96,6 @@ export class NarrativeDriver {
     const nodesOpacity = Math.min(nodesEntry, 1 - seg(p, 0.58, 0.64))
     const screensOpacity = Math.min(screensEntry, 1 - seg(p, 0.8, 0.86))
 
-    const counters: Record<string, number> = {}
-    for (const c of COUNTERS) {
-      const raw = Math.round(c.max * seg(p, c.from, c.to))
-      this.counterPeaks[c.key] = Math.max(this.counterPeaks[c.key], raw)
-      counters[c.key] = this.counterPeaks[c.key]
-    }
-
     return {
       p,
       sealed,
@@ -133,7 +110,6 @@ export class NarrativeDriver {
       screensEntry,
       glowOpacity,
       keyLightAngle,
-      counters,
       activeAct: activeActIndex(p),
     }
   }

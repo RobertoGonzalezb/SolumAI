@@ -1,0 +1,207 @@
+/* ---------- Página de sistemas de IA ---------- */
+
+.ai-hero {
+  max-width: var(--container);
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: calc(var(--nav-h) + 3rem) clamp(1.25rem, 4vw, 3rem) 4rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+}
+
+.ai-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.3rem;
+}
+
+.ai-hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.3rem, 4.6vw, 3.9rem);
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  max-width: 15ch;
+}
+
+.ai-hero-body {
+  color: var(--text-soft);
+  font-size: 1.08rem;
+  line-height: 1.6;
+  max-width: 36rem;
+}
+
+/* El escudo con nodos */
+.ai-diamond {
+  position: relative;
+  width: min(100%, 440px);
+  justify-self: center;
+}
+
+.ai-diamond-shield {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 30px 60px rgba(199, 144, 99, 0.18));
+}
+
+.ai-diamond-nodes {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 9%;
+  aspect-ratio: 1;
+}
+
+.ai-diamond-nodes .node-btn {
+  width: 23%;
+}
+
+.ai-diamond-hint {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+@media (max-width: 860px) {
+  .ai-hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    padding-top: calc(var(--nav-h) + 2rem);
+  }
+
+  .ai-diamond {
+    width: min(78vw, 340px);
+  }
+}
+
+/* LLM privado */
+.ai-llm-price {
+  margin-top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.ai-llm-label {
+  margin-top: 2rem;
+}
+
+.ai-llm-includes {
+  margin-top: 0.4rem;
+}
+
+.ai-llm-when {
+  margin-top: 2rem;
+  padding: 1.2rem 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  max-width: 40rem;
+}
+
+.ai-llm-when h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.ai-llm-when p {
+  color: var(--text-soft);
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+
+.ai-llm-cta {
+  margin-top: 1.8rem;
+}
+
+/* Proceso: una secuencia real, numerada */
+.ai-process-head {
+  max-width: 40rem;
+}
+
+.ai-process {
+  list-style: none;
+  counter-reset: aistep;
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(1.2rem, 3vw, 2.2rem);
+}
+
+.ai-process li {
+  counter-increment: aistep;
+  padding-top: 1.3rem;
+  border-top: 2px solid var(--color-copper-700);
+}
+
+.ai-process li:last-child {
+  border-top-color: var(--accent);
+}
+
+.ai-process h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  margin-bottom: 0.6rem;
+}
+
+.ai-process h3::before {
+  content: counter(aistep, decimal-leading-zero) ' ';
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--accent);
+  margin-right: 0.3rem;
+}
+
+.ai-process p {
+  color: var(--text-soft);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .ai-process {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .ai-process {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Industrias */
+.ai-industries {
+  margin-top: 0;
+}
+
+.ai-industries .fact dt {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.ai-home-link {
+  margin-top: 1.4rem;
+}
+
+.ai-home-link a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}

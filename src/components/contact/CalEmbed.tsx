@@ -1,4 +1,4 @@
-const CAL_LINK = 'robertito-g-az0gey'
+import { CAL_URL } from '../../config'
 
 /**
  * iframe directo en vez del widget JS de @calcom/embed-react. Ese widget se
@@ -8,19 +8,16 @@ const CAL_LINK = 'robertito-g-az0gey'
  * comunicación: carga la página de reserva tal cual, funciona igual en
  * cualquier navegador.
  *
- * theme=dark en la URL es una preferencia por visitante (depende de que el
- * navegador guarde/lea ese estado), justo lo que Safari bloquea para
- * iframes de terceros -- por eso funcionaba en Chrome pero no en Safari.
  * El tema oscuro real viene del ajuste de cuenta en Cal.com (Settings → My
- * Account → Appearance → Theme del booking page = Dark), que renderiza
- * oscuro para todos sin depender de nada del visitante. El parámetro queda
- * aquí solo como respaldo si ese ajuste llegara a cambiar.
+ * Account → Appearance → Theme del booking page = Dark). theme=dark en la
+ * URL queda solo como respaldo. Si el iframe no carga, ContactSection
+ * muestra un link directo a la misma agenda.
  */
-export default function CalEmbed() {
+export default function CalEmbed({ title }: { title: string }) {
   return (
     <iframe
-      src={`https://cal.com/${CAL_LINK}?theme=dark`}
-      title="Agendar llamada"
+      src={`${CAL_URL}?theme=dark`}
+      title={title}
       style={{ width: '100%', height: '100%', border: 0 }}
       loading="lazy"
     />
